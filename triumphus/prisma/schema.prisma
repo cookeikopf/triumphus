@@ -1,0 +1,573 @@
+// Triumphus Database Schema
+// Supabase + Prisma setup
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// USER & AUTHENTICATION
+// ============================================================================
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String? // Hashed password (null for OAuth users)
+  name      String?
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  projects Project[]
+  messages Message[]
+
+  // API Key Management (Dual API System)
+  userApiKey          String?  @db.Text // User's own API key (encrypted)
+  useOwnApiKey        Boolean  @default(false) // true = use userApiKey, false = use platform API
+  apiProvider         String   @default("openai") // openai, google (Gemini), ollama (Local)
+
+  // Platform API Usage Tracking
+  platformTokensUsed  Int      @default(0) // Tokens used on platform API
+  platformTokensLimit Int      @default(100000) // Free tier: 100k tokens
+
+  // Cost Guard Budgets (in USD)
+  dailyBudgetUsd      Float    @default(5.00) // Daily spending limit
+  monthlyBudgetUsd    Float    @default(100.00) // Monthly spending limit
+
+  // Subscription & Usage
+  subscriptionStatus  String   @default("trial") // trial, active, cancelled, past_due
+  subscriptionTier    String   @default("free") // free, starter, pro, agency
+  tokensUsed          Int      @default(0) // Total tokens used (deprecated, use platformTokensUsed)
+  tokensLimit         Int      @default(100000) // Deprecated
+  projectsLimit       Int      @default(5)
+
+  // Stripe Customer
+  stripeCustomerId       String? @unique
+  stripeSubscriptionId   String? @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+
+  // Relations
+  subscriptions Subscription[]
+
+  @@index([email])
+  @@index([subscriptionStatus])
+  @@index([subscriptionTier])
+  @@index([subscriptionStatus, subscriptionTier])
+  @@index([createdAt])
+  @@map("users")
+}
+
+// ============================================================================
+// PROJECTS (Business being built)
+// ============================================================================
+
+model Project {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // User relation
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Business Idea Data
+  description  String
+  industry     String
+  targetMarket String
+  budget       String?
+  timeline     String?
+  skills       String?
+  goals        String?
+  challenges   String?
+
+  // Flexible metadata storage
+  metadata     Json?
+
+  // Project Status
+  status            String   @default("processing") // processing, building, completed, failed
+  phase             String   @default("strategy") // strategy, development, marketing, finalization
+  overallProgress   Int      @default(0) // 0-100
+  startedAt         DateTime @default(now())
+  completedAt       DateTime?
+  estimatedComplete DateTime?
+
+  // Relations
+  agents      Agent[]
+  tasks       Task[]
+  outputs     Output[]
+  auditLogs   AuditLogEntry[]
+  messages    Message[]
+  emailSubscribers EmailSubscriber[]
+  emailCampaigns   EmailCampaign[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([phase])
+  @@index([createdAt])
+  @@index([userId, status])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("projects")
+}
+
+// ============================================================================
+// AGENTS
+// ============================================================================
+
+model Agent {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Agent Info
+  name        String // e.g., "Strategy Manager", "Developer Agent"
+  role        String // manager, developer, marketer, designer, analyst
+  description String
+  avatar      String?
+
+  // Agent State
+  status      String   @default("idle") // idle, working, blocked, completed, failed
+  isManager   Boolean  @default(false)
+  managerId   String? // Self-referential for hierarchy
+  manager     Agent?   @relation("AgentHierarchy", fields: [managerId], references: [id])
+  subordinates Agent[] @relation("AgentHierarchy")
+
+  // Capabilities
+  capabilities String[] // JSON array of skills
+
+  // Current Work
+  currentTaskId String?
+  currentTask   Task?   @relation("CurrentTask", fields: [currentTaskId], references: [id])
+
+  // Metrics
+  tasksCompleted   Int @default(0)
+  successRate      Int @default(0) // 0-100
+  averageTaskTime  Int @default(0) // minutes
+  tokensUsed       Int @default(0)
+  lastActive       DateTime @default(now())
+
+  // Relations
+  tasks         Task[]            @relation("AssignedTasks")
+  outputs       Output[]
+  auditLogs     AuditLogEntry[]
+  sentMessages  Message[]
+
+  @@index([projectId])
+  @@index([status])
+  @@index([role])
+  @@index([lastActive])
+  @@map("agents")
+}
+
+// ============================================================================
+// TASKS
+// ============================================================================
+
+model Task {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Agent relation
+  agentId String?
+  agent   Agent?  @relation("AssignedTasks", fields: [agentId], references: [id])
+
+  // Current task relation
+  currentForAgent Agent[] @relation("CurrentTask")
+
+  // Task Info
+  title       String
+  description String
+  priority    String @default("medium") // low, medium, high, critical
+
+  // Status & Progress
+  status     String   @default("queued") // queued, in_progress, completed, blocked, failed
+  progress   Int      @default(0) // 0-100
+  startedAt  DateTime?
+  completedAt DateTime?
+  estimatedDuration Int? // minutes
+
+  // Dependencies
+  dependsOn String[] // Array of task IDs
+  blockedBy String[] // Array of task IDs
+
+  // Result
+  resultData Json? // Flexible JSON for task output
+
+  @@index([projectId])
+  @@index([agentId])
+  @@index([status])
+  @@index([priority])
+  @@index([createdAt])
+  @@index([completedAt])
+  @@index([projectId, status])
+  @@index([agentId, status])
+  @@index([status, priority])
+  @@map("tasks")
+}
+
+// ============================================================================
+// OUTPUTS (Deliverables)
+// ============================================================================
+
+model Output {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Agent relation
+  agentId String
+  agent   Agent  @relation(fields: [agentId], references: [id])
+
+  // Output Info
+  title       String
+  description String
+  type        String // document, code, design, strategy, marketing, financial
+  status      String @default("draft") // draft, pending_review, needs_changes, approved, published
+
+  // Content
+  content     String? @db.Text // Text content
+  fileUrl     String? // Supabase Storage URL
+  previewUrl  String? // Preview image/thumbnail
+  version     Int     @default(1)
+
+  // Metadata
+  metadata Json? // Flexible metadata (fileSize, wordCount, etc.)
+  tags     String[]
+
+  // Relations
+  comments OutputComment[]
+
+  @@index([projectId])
+  @@index([agentId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@map("outputs")
+}
+
+// ============================================================================
+// OUTPUT COMMENTS
+// ============================================================================
+
+model OutputComment {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Output relation
+  outputId String
+  output   Output @relation(fields: [outputId], references: [id], onDelete: Cascade)
+
+  // User info (denormalized for simplicity)
+  userId   String
+  userName String
+  content  String
+
+  // Thread support
+  replyToId String?
+  isResolved Boolean @default(false)
+
+  @@map("output_comments")
+}
+
+// ============================================================================
+// AUDIT LOG (Activity Tracking)
+// ============================================================================
+
+model AuditLogEntry {
+  id        String   @id @default(uuid())
+  timestamp DateTime @default(now())
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Agent relation (nullable for system events)
+  agentId   String?
+  agent     Agent?  @relation(fields: [agentId], references: [id])
+
+  // Log Info
+  agentName String?
+  action    String // STARTED, COMPLETED, FAILED, UPDATE, etc.
+  details   String
+  type      String // info, success, warning, error
+
+  // Additional data
+  metadata Json?
+
+  @@index([projectId])
+  @@index([agentId])
+  @@index([timestamp])
+  @@index([type])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// MESSAGES (Chat/Communication)
+// ============================================================================
+
+model Message {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Sender (can be user or agent)
+  senderId   String
+  senderName String
+  senderRole String // user, manager, developer, marketer, etc.
+
+  // Message content
+  content        String
+  isIntervention Boolean @default(false) // User intervention/priority message
+
+  // Flexible metadata storage (for agent memory system)
+  metadata       Json?
+
+  // Relations (nullable to support both user and agent messages)
+  userId  String?
+  user    User?   @relation(fields: [userId], references: [id])
+  agentId String?
+  agent   Agent?  @relation(fields: [agentId], references: [id])
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([agentId])
+  @@index([createdAt])
+  @@index([projectId, createdAt(sort: Desc)])
+  @@map("messages")
+}
+
+// ============================================================================
+// EMAIL SUBSCRIBERS (Waitlist & Email Collection)
+// ============================================================================
+
+model EmailSubscriber {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Project relation - which business this email belongs to
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Email info
+  email  String
+  status String @default("pending") // pending, confirmed, unsubscribed, bounced
+
+  // Double opt-in
+  confirmationToken String? @unique
+  confirmedAt       DateTime?
+
+  // Source tracking
+  source   String  @default("website") // website, widget, api, manual
+  listId   String? // Optional list/segment ID for organization
+  metadata Json?   // Additional data (name, company, interests, etc.)
+
+  // Engagement tracking
+  emailsSent     Int       @default(0)
+  lastEmailSent  DateTime?
+  lastOpenedAt   DateTime?
+  lastClickedAt  DateTime?
+
+  // Unsubscribe
+  unsubscribedAt DateTime?
+  unsubscribeReason String?
+
+  // Unique constraint: one email per project
+  @@unique([email, projectId])
+  @@index([projectId])
+  @@index([status])
+  @@index([confirmationToken])
+  @@map("email_subscribers")
+}
+
+// ============================================================================
+// EMAIL CAMPAIGNS (Future: Day 6)
+// ============================================================================
+
+model EmailCampaign {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Project relation
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  // Campaign info
+  name        String
+  subject     String
+  content     String  @db.Text
+  status      String  @default("draft") // draft, scheduled, sending, sent, failed
+
+  // Scheduling
+  scheduledAt DateTime?
+  sentAt      DateTime?
+
+  // Targeting
+  listIds     String[] // Target specific lists
+  segmentRules Json?   // Advanced segmentation rules
+
+  // Metrics
+  recipientCount Int @default(0)
+  sentCount      Int @default(0)
+  openedCount    Int @default(0)
+  clickedCount   Int @default(0)
+  unsubscribeCount Int @default(0)
+
+  @@map("email_campaigns")
+}
+
+// ============================================================================
+// SUBSCRIPTIONS & PAYMENTS (Stripe Integration)
+// ============================================================================
+
+model Subscription {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // User relation
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Stripe IDs
+  stripeSubscriptionId String @unique
+  stripeCustomerId     String
+  stripePriceId        String
+  stripeProductId      String?
+
+  // Subscription details
+  status              String   @default("active") // active, canceled, incomplete, incomplete_expired, past_due, trialing, unpaid
+  tier                String   @default("starter") // starter, pro, agency
+  priceAmount         Int      // Amount in cents
+  priceCurrency       String   @default("usd")
+  interval            String   @default("month") // month, year
+
+  // Billing cycle
+  currentPeriodStart  DateTime
+  currentPeriodEnd    DateTime
+  cancelAtPeriodEnd   Boolean  @default(false)
+  canceledAt          DateTime?
+  trialStart          DateTime?
+  trialEnd            DateTime?
+
+  // Metadata
+  metadata Json?
+
+  @@index([userId])
+  @@index([stripeSubscriptionId])
+  @@index([status])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  // User (denormalized for easy access)
+  userId    String
+  userEmail String
+
+  // Stripe Payment Intent
+  stripePaymentIntentId String @unique
+  stripeCustomerId      String
+  stripeInvoiceId       String?
+
+  // Payment details
+  amount        Int    // Amount in cents
+  currency      String @default("usd")
+  status        String // succeeded, pending, failed, canceled, refunded
+  paymentMethod String? // card, bank_transfer, etc.
+
+  // Invoice details
+  description String?
+  invoiceUrl  String?
+  receiptUrl  String?
+
+  // Metadata
+  metadata Json?
+
+  @@index([userId])
+  @@index([stripePaymentIntentId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ============================================================================
+// EMAIL LOGS & SCHEDULING (For email automation)
+// ============================================================================
+
+model EmailLog {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+
+  // User relation
+  userId      String
+  email       String
+  subject     String
+  template    String
+  status      String   @default("sent") // sent, failed, bounced
+  error       String?  @db.Text
+
+  // Timing
+  sentAt      DateTime @default(now())
+
+  // Metadata
+  metadata    Json?
+
+  @@index([userId])
+  @@index([email])
+  @@index([status])
+  @@index([sentAt])
+  @@map("email_logs")
+}
+
+model EmailSchedule {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+
+  // User relation
+  userId      String
+  email       String
+  subject     String
+  template    String
+  scheduledAt DateTime
+  status      String   @default("pending") // pending, sent, failed, cancelled
+
+  // Result
+  sentAt      DateTime?
+  error       String?  @db.Text
+
+  // Metadata
+  metadata    Json?
+
+  @@index([userId])
+  @@index([scheduledAt])
+  @@index([status])
+  @@map("email_schedules")
+}

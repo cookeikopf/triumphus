@@ -1,0 +1,188 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - img [ref=e9]
+        - generic [ref=e12]: Build Your Business in Hours, Not Weeks
+      - heading "From Idea to Finished Product" [level=1] [ref=e13]:
+        - generic [ref=e14]: From
+        - generic [ref=e16]: Idea
+        - generic [ref=e17]: to Finished Product
+      - paragraph [ref=e18]: Your AI team of Manager, Developer & Marketer builds in real-time. Strategy, Code, Marketing – all in one flow.
+      - generic [ref=e19]:
+        - link "Start Now" [ref=e20] [cursor=pointer]:
+          - /url: /auth/signin
+          - button "Start Now" [ref=e22]:
+            - img
+            - text: Start Now
+        - link "Watch Live Demo" [ref=e23] [cursor=pointer]:
+          - /url: "#demo"
+          - button "Watch Live Demo" [ref=e25]
+      - generic [ref=e26]:
+        - generic [ref=e27]:
+          - img [ref=e28]
+          - generic [ref=e30]: AI-Powered Build System
+        - generic [ref=e31]:
+          - img [ref=e32]
+          - generic [ref=e35]: Continuous Business Growth
+        - generic [ref=e36]:
+          - img [ref=e37]
+          - generic [ref=e39]: Full Code & Asset Ownership
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: YOUR AI TEAM
+        - heading "3 Agents. Working For YOUR Business" [level=2] [ref=e44]
+        - paragraph [ref=e45]: Your dedicated AI team, always available on the platform. Building, optimizing, and scaling – 24/7.
+      - generic [ref=e46]:
+        - generic [ref=e48]:
+          - img [ref=e50]
+          - generic [ref=e58]: ALWAYS ON
+          - heading "Strategy Manager" [level=3] [ref=e59]
+          - paragraph [ref=e60]: Your personal business architect. Continuously analyzes market trends, optimizes your strategy, and guides growth decisions. Always learning, always improving.
+        - generic [ref=e62]:
+          - img [ref=e64]
+          - generic [ref=e67]: FULLY MANAGED
+          - heading "Developer Agent" [level=3] [ref=e68]
+          - paragraph [ref=e69]: Builds and maintains your product infrastructure on the platform. Handles deployments, database management, and technical operations. Zero DevOps required.
+        - generic [ref=e71]:
+          - img [ref=e73]
+          - generic [ref=e76]: AUTO-PILOT
+          - heading "Marketing Specialist" [level=3] [ref=e77]
+          - paragraph [ref=e78]: "Manages your entire marketing engine: Email campaigns, social media, content creation, and customer communications. All automated, all integrated."
+    - generic [ref=e80]:
+      - generic [ref=e81]:
+        - heading "From Conversation to Finished Business" [level=2] [ref=e82]
+        - paragraph [ref=e83]: Your Investment in Action – How Your Idea Becomes Reality
+      - generic [ref=e84]:
+        - generic [ref=e85]:
+          - generic [ref=e86]: "01"
+          - heading "Chat with Your AI Strategist" [level=3] [ref=e87]
+          - paragraph [ref=e88]: Share your vision. The AI asks targeted questions, understands your goals, and creates the perfect master plan for YOUR business.
+        - generic [ref=e89]:
+          - generic [ref=e90]: "02"
+          - heading "Your AI Team Builds in Real-Time" [level=3] [ref=e91]
+          - paragraph [ref=e92]: Strategy Manager, Developer & Marketer work in parallel. Track progress live and watch your business come to life on the platform.
+        - generic [ref=e93]:
+          - generic [ref=e94]: "03"
+          - heading "Launch & Scale on Our Platform" [level=3] [ref=e95]
+          - paragraph [ref=e96]: Everything runs on Triumphus. Your AI team handles code, marketing, payments, hosting – your complete business infrastructure. No setup. No complexity.
+    - generic [ref=e98]:
+      - generic [ref=e99]:
+        - generic [ref=e100]: ALL-IN-ONE PLATFORM
+        - heading "Your Business Lives Here" [level=2] [ref=e101]
+        - paragraph [ref=e102]: Everything you need to build, launch, and scale. One platform. Your AI team working 24/7 as your business backbone.
+      - generic [ref=e103]:
+        - generic [ref=e105]:
+          - img [ref=e107]
+          - heading "AI-Powered Business Infrastructure" [level=3] [ref=e115]
+          - list [ref=e116]:
+            - listitem [ref=e117]:
+              - img [ref=e118]
+              - generic [ref=e120]: Strategic Planning Dashboard
+            - listitem [ref=e121]:
+              - img [ref=e122]
+              - generic [ref=e124]: Market Intelligence System
+            - listitem [ref=e125]:
+              - img [ref=e126]
+              - generic [ref=e128]: Revenue Optimization Engine
+            - listitem [ref=e129]:
+              - img [ref=e130]
+              - generic [ref=e132]: Real-Time Analytics
+            - listitem [ref=e133]:
+              - img [ref=e134]
+              - generic [ref=e136]: Growth Forecasting
+        - generic [ref=e138]:
+          - img [ref=e140]
+          - heading "Complete Development Platform" [level=3] [ref=e143]
+          - list [ref=e144]:
+            - listitem [ref=e145]:
+              - img [ref=e146]
+              - generic [ref=e148]: Hosted Application Environment
+            - listitem [ref=e149]:
+              - img [ref=e150]
+              - generic [ref=e152]: Automated Deployment Pipeline
+            - listitem [ref=e153]:
+              - img [ref=e154]
+              - generic [ref=e156]: Database Management
+            - listitem [ref=e157]:
+              - img [ref=e158]
+              - generic [ref=e160]: API Infrastructure
+            - listitem [ref=e161]:
+              - img [ref=e162]
+              - generic [ref=e164]: Version Control System
+        - generic [ref=e166]:
+          - img [ref=e168]
+          - heading "Integrated Marketing Suite" [level=3] [ref=e171]
+          - list [ref=e172]:
+            - listitem [ref=e173]:
+              - img [ref=e174]
+              - generic [ref=e176]: Email Campaign Manager
+            - listitem [ref=e177]:
+              - img [ref=e178]
+              - generic [ref=e180]: Social Media Automation
+            - listitem [ref=e181]:
+              - img [ref=e182]
+              - generic [ref=e184]: Content Management System
+            - listitem [ref=e185]:
+              - img [ref=e186]
+              - generic [ref=e188]: Customer Communication Hub
+            - listitem [ref=e189]:
+              - img [ref=e190]
+              - generic [ref=e192]: Analytics & Tracking
+    - generic [ref=e195]:
+      - generic [ref=e196]: EARLY ACCESS PRICING
+      - heading "Invest in Your Future" [level=2] [ref=e197]
+      - paragraph [ref=e198]: For less than a freelancer hour, get your entire business infrastructure powered by AI. Strategy, development, marketing, hosting – all managed on one platform. Your business runs here.
+      - link "Launch Your Business Now" [ref=e199] [cursor=pointer]:
+        - /url: /auth/signin
+        - button "Launch Your Business Now" [ref=e201]:
+          - img
+          - text: Launch Your Business Now
+      - generic [ref=e202]:
+        - generic [ref=e203]:
+          - generic [ref=e204]: $49
+          - generic [ref=e205]: Per Month
+        - generic [ref=e206]:
+          - generic [ref=e207]: 24/7
+          - generic [ref=e208]: AI Team Access
+        - generic [ref=e209]:
+          - generic [ref=e210]: ∞
+          - generic [ref=e211]: Platform Features
+    - generic [ref=e214]:
+      - generic [ref=e215]:
+        - generic [ref=e216]: © 2024 Triumphus • Made with
+        - img [ref=e217]
+        - generic [ref=e219]: by AI
+      - generic [ref=e220]:
+        - link "Legal" [ref=e221] [cursor=pointer]:
+          - /url: "#"
+        - link "Privacy" [ref=e222] [cursor=pointer]:
+          - /url: "#"
+        - link "Contact" [ref=e223] [cursor=pointer]:
+          - /url: mailto:hello@triumphus.com
+  - button "Toggle theme" [ref=e224] [cursor=pointer]:
+    - img [ref=e226]
+  - region "Notifications (F8)":
+    - list
+  - alert [ref=e233]
+  - generic [ref=e236]:
+    - button "Close cookie banner" [ref=e237] [cursor=pointer]:
+      - img [ref=e238]
+    - generic [ref=e241]:
+      - img [ref=e243]
+      - generic [ref=e245]:
+        - heading "We Value Your Privacy" [level=3] [ref=e246]
+        - paragraph [ref=e247]:
+          - text: We use cookies to enhance your experience, analyze site usage, and improve our services. By clicking "Accept All," you consent to our use of cookies.
+          - link "Learn more" [ref=e248] [cursor=pointer]:
+            - /url: /legal/privacy
+      - generic [ref=e249]:
+        - button "Customize" [ref=e250] [cursor=pointer]:
+          - img
+          - text: Customize
+        - button "Necessary Only" [ref=e251] [cursor=pointer]
+        - button "Accept All" [ref=e252] [cursor=pointer]
+```

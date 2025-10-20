@@ -1,0 +1,13 @@
+{
+  "name": "projectt-baas",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "cd triumphus && npm run dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": ""
+}

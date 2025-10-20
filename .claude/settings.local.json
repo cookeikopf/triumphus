@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node reset-provider.js)",
+      "Bash(del reset-provider.js)",
+      "Bash(curl http://localhost:11434/api/tags)",
+      "Bash(ollama pull phi3.5:mini-instruct)",
+      "Bash(npm run typecheck)",
+      "SlashCommand(/start)",
+      "Bash(npm run dev)",
+      "Bash(curl -X POST http://localhost:11434/api/generate -H \"Content-Type: application/json\" -d \"{\"\"model\"\": \"\"mistral:instruct\"\", \"\"prompt\"\": \"\"Hello, respond in 1 sentence.\"\", \"\"stream\"\": false, \"\"options\"\": {\"\"num_predict\"\": 100, \"\"num_ctx\"\": 512}}\")",
+      "Bash(ollama list)",
+      "Bash(ollama pull phi3.5)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3000)",
+      "Bash(taskkill /F /PID 22400)",
+      "Bash(taskkill /PID 22400 /F)",
+      "Bash(powershell -Command \"Stop-Process -Id 22400 -Force\")",
+      "Bash(powershell -Command \"Get-Process node | Stop-Process -Force\")",
+      "Bash(npx tsx scripts/test-ollama.ts)",
+      "Bash(taskkill /PID 23284 /F)",
+      "Bash(powershell -Command \"Stop-Process -Id 23284 -Force\")",
+      "mcp__ide__getDiagnostics",
+      "Bash(curl -X POST http://localhost:11434/api/generate -H \"Content-Type: application/json\" -d \"{\"\"model\"\": \"\"phi3.5:latest\"\", \"\"prompt\"\": \"\"Say hello in 3 words.\"\", \"\"stream\"\": false, \"\"options\"\": {\"\"num_predict\"\": 20, \"\"num_ctx\"\": 512}}\")",
+      "Bash(npx tsx scripts/test-google-ai-quick.ts)",
+      "Bash(node scripts/reset-provider.js)",
+      "Bash(taskkill /PID 13316 /F)",
+      "Bash(powershell -Command \"Stop-Process -Id 13316 -Force\")"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
